@@ -13,6 +13,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.shared_image_gallery_lookup : (
+        (can(regex("^[A-Za-z0-9._]+$", v.name))) && (length(v.name) >= 1 && length(v.name) <= 80)
+      )
+    ])
+    error_message = "all of: can only contain alphanumeric, full stops and underscores; must be between 1 and 80 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_image_gallery_lookup : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -34,6 +42,13 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.shared_image_gallery_lookup : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
 }
 
